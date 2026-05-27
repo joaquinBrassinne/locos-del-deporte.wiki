@@ -33,7 +33,7 @@ gantt
     Pre-entrega (15/05)              :milestone, m1, 2026-05-15, 0d
     Entrega Gestión GitHub (26/05)   :milestone, m2, 2026-05-26, 0d
     Defensa Oral (01/06)             :milestone, m3, 2026-06-01, 0d
-
+```
 
 
 ## 🏗️ Arquitectura de Software (Backend: Java Spring Boot)
