@@ -63,4 +63,4 @@ Para asegurar que el desarrollo sea coherente entre los 4 integrantes, nos basam
 Acceso centralizado a la documentación externa y herramientas de gestión del equipo:
 
 * **[Documentación en Google Drive](https://drive.google.com/drive/folders/1SpvgGe6XW7IYJS8fJbDxDOcatP6UAMfd):** Repositorio con el Diagrama de Gantt detallado y archivos complementarios.
-* **[Tablero Kanban](https://github.com/joaquinBrassinne/locos-del-deporte/projects?query=is%3Aopen):** Seguimiento de Historias de Usuario (HU) y Tareas Técnicas (TK).
+* **[Tablero Kanban](https://github.com/users/joaquinBrassinne/projects/14):** Seguimiento de Historias de Usuario (HU) y Tareas Técnicas (TK).
