@@ -33,3 +33,34 @@ gantt
     Pre-entrega (15/05)              :milestone, m1, 2026-05-15, 0d
     Entrega Gestión GitHub (26/05)   :milestone, m2, 2026-05-26, 0d
     Defensa Oral (01/06)             :milestone, m3, 2026-06-01, 0d
+
+
+
+## 🏗️ Arquitectura de Software (Backend: Java Spring Boot)
+
+El sistema utiliza una arquitectura multi-capa basada en el ecosistema de **Spring**, garantizando escalabilidad, seguridad y facilidad de testeo.
+
+* **Tecnología Core:** Java 21 con **Spring Boot 4.x**.
+* **Persistencia:** **Spring Data JPA** con Hibernate para el mapeo objeto-relacional (ORM) sobre PostgreSQL.
+* **Seguridad:** **Spring Security + JWT** (JSON Web Tokens) para el manejo de sesiones sin estado (Stateless) y control de acceso por roles.
+* **Contenedores:** Implementación de **Docker** para asegurar que el entorno de desarrollo y producción sean idénticos (PostgreSQL + App).
+* **Patrón de Diseño:** **Arquitectura por Capas** (Controller, Service, Repository,models).
+
+---
+
+## 🛠️ Artefactos de Diseño
+
+Para asegurar que el desarrollo sea coherente entre los 4 integrantes, nos basamos en los siguientes documentos técnicos:
+
+1.  **Diagrama de Clases (UML):** Define las entidades principales (`Usuario`, `Deportista`, `Club`, `Evento`) y sus relaciones de herencia y composición.
+2.  **Diagramas de Secuencia (PlantUML):** Modelado del flujo de comunicación entre el Frontend y los controladores de Spring para procesos críticos como el Login y el Registro de Solicitudes.
+3.  **Modelo Entidad-Relación:** Esquema de base de datos normalizado para optimizar las consultas de búsqueda y filtrado de deportistas.
+
+---
+
+## 📂 Recursos de Consulta
+
+Acceso centralizado a la documentación externa y herramientas de gestión del equipo:
+
+* **[Documentación en Google Drive](https://drive.google.com/drive/folders/1SpvgGe6XW7IYJS8fJbDxDOcatP6UAMfd):** Repositorio con el Diagrama de Gantt detallado y archivos complementarios.
+* **[Tablero Kanban](https://github.com/joaquinBrassinne/locos-del-deporte/projects?query=is%3Aopen):** Seguimiento de Historias de Usuario (HU) y Tareas Técnicas (TK).
