@@ -63,4 +63,5 @@ Para asegurar que el desarrollo sea coherente entre los 4 integrantes, nos basam
 Acceso centralizado a la documentación externa y herramientas de gestión del equipo:
 
 * **[Documentación en Google Drive](https://drive.google.com/drive/folders/1SpvgGe6XW7IYJS8fJbDxDOcatP6UAMfd):** Repositorio con el Diagrama de Gantt detallado y archivos complementarios.
+* **[Documetacion mas completa del proyecto](https://drive.google.com/drive/folders/1Vwd9DuaeSseIKu-YR06mD254OYCCpwJK?usp=sharing):** Diagramas de clases, Maquetacion del front end.
 * **[Tablero Kanban](https://github.com/users/joaquinBrassinne/projects/14):** Seguimiento de Historias de Usuario (HU) y Tareas Técnicas (TK).
