@@ -1,14 +1,19 @@
-# 📃 Documentos solicitados
+## 📃 Documentos solicitados
 
 ---
 
 [Planilla de casos de prueba](https://docs.google.com/spreadsheets/d/13kRBgJ4rnIRNNh9Ary3VhXZKVy62w8dW/edit?gid=1724177014#gid=1724177014)
 
-**Plan de Pruebas de Software**
+---
+
+## Plan de Pruebas de Software
+
 ***Locos del Deporte (CrazySports)***
 ***Grupo 6 — Versión 1.1 — Fecha: 16/10/2026***
+--
 **Tabla de contenido**
-Historial de Versiones · Información del Proyecto · Aprobaciones · Resumen Ejecutivo · Alcance de las Pruebas (Elementos de Pruebas, Nuevas Funcionalidades a Probar, Trazabilidad RF ↔ HU ↔ CA, Pruebas de Regresión, Funcionalidades a No Probar) · Enfoque de Pruebas (Estrategia y Técnicas de Diseño) · Criterios de Aceptación o Rechazo · Severidad de Defectos · Prioridad de los Casos · Criterios de Suspensión · Criterios de Reanudación · Entregables · Recursos · Datos de Prueba Base · Planificación y Organización · Premisas · Supuestos a Confirmar · Dependencias y Riesgos (de Proyecto y de Producto) · Referencias · Glosario
+Historial de Versiones · Información del Proyecto · Aprobaciones · Resumen Ejecutivo · 
+Alcance de las Pruebas (Elementos de Pruebas, Nuevas Funcionalidades a Probar, Trazabilidad RF ↔ HU ↔ CA, Pruebas de Regresión, Funcionalidades a No Probar) · Enfoque de Pruebas (Estrategia y Técnicas de Diseño) · Criterios de Aceptación o Rechazo · Severidad de Defectos · Prioridad de los Casos · Criterios de Suspensión · Criterios de Reanudación · Entregables · Recursos · Datos de Prueba Base · Planificación y Organización · Premisas · Supuestos a Confirmar · Dependencias y Riesgos (de Proyecto y de Producto) · Referencias · Glosario
 ---
 ## Historial de Versiones
 | Fecha | Versión | Autor | Organización | Descripción |
