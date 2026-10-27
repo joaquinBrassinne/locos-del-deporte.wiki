@@ -365,4 +365,4 @@ El orden de ejecución dentro de cada módulo es: casos que mitigan riesgos de p
 | **@JsonIgnoreProperties** | Anotación de Jackson que permite deserializar JSON ignorando campos no definidos en el DTO |
 
 
-[Reporte de bugs](url)
+[Reporte de bugs](https://github.com/joaquinBrassinne/locos-del-deporte/issues)
