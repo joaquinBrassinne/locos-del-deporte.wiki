@@ -6,6 +6,239 @@
 
 ---
 
+**En esta página:** [Estrategia de automatización](#estrategia-de-automatización) · [Cómo ejecutar las pruebas](#cómo-ejecutar-las-pruebas) · [Resultados](#resultados) · [Accesibilidad](#accesibilidad) · [Plan de Pruebas de Software](#plan-de-pruebas-de-software)
+
+Documentos que viven en el repositorio (rama `main`):
+- [Planilla de automatización (CSV)](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/planilla-automatizacion.csv): por caso, capa de la pirámide, si es automatizable, justificación y test automatizado.
+- [Matriz de trazabilidad (CSV)](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/matriz-trazabilidad.csv): Historia de Usuario → caso → test → resultado → bug.
+- [Informe de accesibilidad](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/informe-accesibilidad.md).
+
+---
+
+## Estrategia de automatización
+
+### Nota sobre la guía de la materia: DRF vs. Spring Boot
+
+La guía de la materia habla de **DRF (Django REST Framework)**. **Este proyecto no usa Django: el backend es Spring Boot (Java 21)** y el frontend React + TypeScript. Las técnicas de la guía (pirámide de pruebas, tests de API, validación, autenticación, datos de prueba) se aplicaron con los equivalentes del stack real:
+
+| En la guía (DRF / Python) | En este proyecto (Spring Boot / Java) |
+| :--- | :--- |
+| Vistas y `ViewSet` (`APIView`) | `@RestController` de Spring MVC (`ClubController`, `DeportistaController`, `SolicitudRegistroController`, `AdminController`) |
+| *Serializers* y sus validadores | DTOs + Jakarta Bean Validation (`@NotBlank`, `@NotNull`, `@Min`) |
+| Autenticación y permisos (`BasicAuthentication`, `IsAdminUser`) | Spring Security: `httpBasic` + `hasRole("ADMIN")` y BCrypt (`SecurityConfig`) |
+| Tests de API (`APITestCase`, `APIClient`) | `MockMvc` con `@SpringBootTest` y `spring-security-test` |
+| Tests unitarios (`unittest` / `pytest`) | JUnit 5 + Mockito |
+| Base de datos de prueba de Django | Testcontainers con PostgreSQL 16 (`ddl-auto=create-drop`) |
+| Cobertura (`coverage.py`) | JaCoCo |
+| *Fixtures* / *factories* (`factory_boy`) | Datos DS-01 cargados por API (`tests/postman/seed-ds01.js`) y fixture `api` de Playwright |
+| Documentación de la API (`drf-spectacular` / `drf-yasg`) | springdoc-openapi (Swagger UI en `/swagger-ui.html`) |
+| Pruebas de API externas | Postman/Newman (independiente del framework) |
+
+> **Versiones reales:** Spring Boot **4.0.6** y React **19** (el plan v1.1, más abajo, menciona Spring Boot 3.4.x y React 18).
+
+### La pirámide del proyecto
+
+Cantidades contadas en el repo (29/10/2026):
+
+```text
+                      ▲  Accesibilidad (axe)         16
+                     ╱ ╲
+                    ╱ E2E╲  Playwright               58
+                   ╱───────╲
+                  ╱   API   ╲  Newman                27 casos (63 requests con pasos auxiliares)
+                 ╱───────────╲
+                ╱ Integración ╲  JUnit + Spring      81
+               ╱───────────────╲
+              ╱    Unitarias    ╲  JUnit + Mockito   80
+             ╱───────────────────╲
+```
+
+| Capa | Herramienta | Tests | Qué cubre | Dónde está |
+| :--- | :--- | :-: | :--- | :--- |
+| Unitaria | JUnit 5 + Mockito + Bean Validation | **80** | Servicios, validación de DTOs, creación del admin, `UserDetailsService` | `Backend/src/test/java/.../service`, `.../dto`, `.../config/AdminCreadoTest` |
+| Integración | JUnit 5 + `@SpringBootTest` / MockMvc / Testcontainers | **81** | Controllers con seguridad (401/403/200), `SecurityConfig`, repositorios contra PostgreSQL 16 | `Backend/src/test/java/.../controller`, `.../repository`, `.../config/SecurityConfigTest` |
+| API | Newman (colección Postman v2.1) | **27** casos | Backend real: CRUD de clubes y deportistas, autenticación, validaciones 400 | `tests/postman/` |
+| E2E | Playwright (TypeScript, Page Object Model) | **58** | Listar, buscar y filtrar en la UI; alta por API verificada en pantalla; home | `tests/e2e/specs/` |
+| Accesibilidad | Playwright + axe-core (`wcag2a`, `wcag2aa`, `wcag22aa`) | **16** | Una pantalla o estado por test (8 pantallas) | `tests/e2e/specs/a11y/` |
+
+Cómo se cuenta: JUnit = métodos `@Test` (161: 80 unitarios + 81 de integración); Newman = requests que son un caso de la planilla (se excluyen los 36 pasos `SETUP`, `CLEANUP` y `Verificar`); Playwright = `test()` (74 en total: 58 funcionales + 16 de accesibilidad; 37 de los funcionales son variantes de búsqueda con clases de equivalencia y valores límite).
+
+**Cómo se lee la pirámide.** El backend tiene base ancha: 161 tests rápidos (unos 39 s en total) frente a 27 de API y pocos flujos de UI. El frontend no tiene base: no hay tests unitarios ni de componentes, y 37 de sus 58 E2E prueban lógica pura de filtrado (`normalizeText` y el filtro en memoria) a través del navegador. Esos casos son los que más tiempo consumen (la suite E2E tarda unos 3,5 min) y el primer candidato a bajar de capa (Vitest).
+
+### Qué se automatizó y qué no
+
+Se aplicó el checklist de la materia a cada uno de los 78 casos de la planilla: **¿es repetitivo?**, **¿el resultado es determinista?** y **¿el costo de automatizarlo es menor que el de ejecutarlo a mano N veces?** El detalle por caso está en la [planilla de automatización](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/planilla-automatizacion.csv).
+
+| Decisión | Casos | Criterio |
+| :--- | :-: | :--- |
+| Automatizado | 73 | Repetitivo (regresión en cada cambio), determinista con DS-01 y datos propios con limpieza, y el costo de automatizar se paga desde la 2.ª ejecución |
+| Automatizable, **pendiente** | 3 | TC-SR-10 (body `{}`), TC-DB-06 (`datosAdjuntos` íntegro) y TC-IT-05 (sin errores de CORS): conviene automatizarlos, hoy no existe el test |
+| **No** automatizado | 2 | TC-DB-07 (persistencia tras reiniciar el contenedor: poco repetitivo y costoso de scriptear) y TC-IT-04 (imagen de picsum.photos: depende de un servicio externo, no determinista, prioridad Baja) |
+
+Principios que se siguieron:
+- Cada regla se prueba en la **capa más baja** que la puede decidir (por ejemplo, validar edad = 0 es un test unitario del DTO). Las capas de arriba verifican que las piezas funcionan juntas.
+- Los **resultados esperados salen de la planilla y de los criterios de aceptación**, no de lo que el sistema devuelve hoy: si el sistema no cumple, el test falla y el fallo se reporta como bug.
+- Cada test limpia los datos que crea (excepto las solicitudes, porque la API no tiene `DELETE` de solicitudes).
+- Lo exploratorio, de usabilidad o de un solo uso queda manual.
+
+---
+
+## Cómo ejecutar las pruebas
+
+### Requisitos previos
+
+| Requisito | Versión | Para qué |
+| :--- | :--- | :--- |
+| JDK | 21 | Backend y tests de JUnit |
+| Maven | 3.9+ (o el wrapper `./mvnw` de `Backend/`) | Backend |
+| Docker Desktop | Última estable | PostgreSQL 16 (`docker compose up -d`) y Testcontainers (los tests de JUnit levantan su propio PostgreSQL) |
+| Node.js | 20+ | Frontend, Newman, Playwright y Lighthouse |
+| Chromium | Lo instala Playwright | E2E, accesibilidad y Lighthouse |
+
+### Variables de entorno
+
+Todas son opcionales: los valores por defecto sirven para el entorno local del plan de pruebas.
+
+| Variable | Por defecto | Quién la usa |
+| :--- | :--- | :--- |
+| `BASE_URL` | `http://localhost:5173` | Playwright y el diagnóstico de accesibilidad (frontend) |
+| `API_URL` | `http://localhost:8080` | Fixture `api` de Playwright (backend) |
+| `ADMIN_USER` / `ADMIN_PASSWORD` | `AdminRoot` / `locos1234` | Playwright, `seed-ds01.js`, specs de `/admin` |
+| `BASE_URL` (para `seed-ds01.js`) | `http://localhost:8080` | `tests/postman/seed-ds01.js` (backend) |
+| `LH_BASE_URL` | `http://localhost:4173` | Lighthouse (build de producción) |
+| `baseUrl`, `adminUser`, `adminPassword` | Ver `tests/postman/entorno-local.postman_environment.json` | Newman (variables del entorno de Postman) |
+| `idSolicitud`, `idClub`, `idDeportista` | Vacías | Newman las completa y limpia solas entre requests |
+
+> **Cuidado:** `BASE_URL` significa cosas distintas según el script (frontend en Playwright, backend en `seed-ds01.js`). No la exportes globalmente: definila solo para el comando que la necesita.
+
+El backend toma su configuración de `Backend/src/main/resources/application.properties` (PostgreSQL en `localhost:5432/locos_deporte`, usuario `postgres`, contraseña `locos1234`, admin `AdminRoot` / `locos1234`). Los tests de JUnit usan `application-test.properties`, con Testcontainers y el admin `AdminTest` / `test1234`.
+
+### 1. Preparar el entorno
+
+```bash
+# Desde la raíz del repositorio: base de datos limpia
+docker compose down -v && docker compose up -d
+
+# Backend (otra terminal)
+cd Backend
+./mvnw spring-boot:run          # :8080, Swagger en /swagger-ui.html
+
+# Frontend (otra terminal; Playwright lo levanta solo si no está corriendo)
+cd Frontend
+npm install
+npm run dev                     # :5173
+
+# Datos de prueba DS-01 (con el backend arriba y la BD limpia)
+node tests/postman/seed-ds01.js
+```
+
+### 2. Backend: JUnit + JaCoCo
+
+```bash
+cd Backend
+mvn test                        # o ./mvnw clean test (requiere Docker activo)
+./mvnw test -Dtest=ClubControllerTest                 # una clase
+./mvnw test -Dtest=AdminServiceTest#debeRechazarSolicitudConMotivo_cuandoSolicitudEsPendiente   # un método
+./mvnw clean verify             # además empaqueta y regenera el reporte de JaCoCo
+```
+
+- Reporte de cobertura: `Backend/target/site/jacoco/index.html`. Detalle por test: `Backend/target/surefire-reports/`.
+- **Ojo:** el `pom.xml` tiene `testFailureIgnore=true`, así que `mvn test` termina con éxito aunque haya tests rojos. Mirar el resumen (`Tests run: 161, Failures: ..., Errors: ...`) o los reportes de Surefire.
+
+### 3. API: Newman (Postman)
+
+Con el backend arriba y DS-01 cargado (solo `TC-AU-05` y `TC-AU-10` dependen de DS-01):
+
+```bash
+npm install -g newman newman-reporter-htmlextra     # una sola vez (Newman 6 o superior)
+
+newman run tests/postman/CrazySports.postman_collection.json \
+  -e tests/postman/entorno-local.postman_environment.json \
+  -r cli,htmlextra --reporter-htmlextra-export tests/postman/reports/reporte.html
+```
+
+Atajo equivalente desde la raíz: `npm install` y `npm run test:api`. Reporte: `tests/postman/reports/reporte.html`.
+
+### 4. UI: Playwright (E2E y accesibilidad)
+
+Con backend y frontend arriba y DS-01 cargado (varios tests esperan exactamente 3 clubes y 4 deportistas aprobados):
+
+```bash
+npm install                                  # en la raíz del repositorio
+npx playwright install chromium              # una sola vez
+
+npm run test:e2e                             # los 58 E2E funcionales (más los 16 de accesibilidad)
+npm run test:a11y                            # solo los 16 de axe (guardan tests/a11y/reports/axe-*.json)
+npx playwright test -c tests/e2e -g "TC-VP-12"      # un caso por su ID
+npm run test:e2e:report                      # abre el reporte HTML (tests/e2e/playwright-report)
+```
+
+- Los fallos dejan trace, video y screenshot en `tests/e2e/test-results/`.
+- Lighthouse (accesibilidad y rendimiento, escritorio y móvil): `cd Frontend && npm run build && npm run preview -- --port 4173` y, en otra terminal, `npm run a11y:lighthouse`.
+
+### Pipeline (GitHub Actions)
+
+`.github/workflows/tests.yml` corre en cada pull request: levanta PostgreSQL 16 y el backend, ejecuta Newman y JUnit con JaCoCo, y sube los reportes como artifacts aunque falle algún test. Los tests de Playwright **todavía no** están en el pipeline.
+
+---
+
+## Resultados
+
+### Última ejecución local (29/10/2026)
+
+Backend y frontend reales, BD aislada con DS-01. Los esperados no se modificaron.
+
+| Capa | Tests | PASS | FAIL |
+| :--- | :-: | :-: | :-: |
+| JUnit (unitarias + integración) | 161 | 137 | 24 (14 failures + 10 errors) |
+| Newman (casos) | 27 | 23 | 4 |
+| Playwright E2E | 58 | 55 | 3 |
+| Accesibilidad (axe) | 16 | 0 | 16 |
+
+Los fallos son defectos del sistema (no del test); el detalle está en la [matriz de trazabilidad](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/matriz-trazabilidad.csv).
+
+### Reportes
+
+Completar con los links reales cuando estén disponibles (artifacts del pipeline: pestaña **Actions** → ejecución del workflow *Tests* → sección **Artifacts**; o una carpeta de Drive).
+
+| Reporte | Link |
+| :--- | :--- |
+| Reporte HTML de Newman (artifact `newman-report`) | `<PEGAR LINK>` |
+| Reporte de cobertura JaCoCo (artifact `jacoco-report`) | `<PEGAR LINK>` |
+| Reportes de Surefire y log del backend (artifact `junit-surefire-y-backend-log`) | `<PEGAR LINK>` |
+| Reporte de Playwright: HTML, trace y video (artifact `playwright-report`) | `<PEGAR LINK>` |
+| Reportes de Lighthouse (HTML, escritorio y móvil) | `<PEGAR LINK>` |
+| Planilla de casos de prueba actualizada con los resultados | `<PEGAR LINK>` |
+
+### Defectos encontrados
+
+| Origen | Detalle | Issue |
+| :--- | :--- | :--- |
+| Backend (JUnit) | BUG-01 a BUG-04: ids inexistentes devuelven 400/500 en vez de 404, validaciones faltantes de DTO, `perfilCreadoId` sin completar, `rechazar` pisa `fechaEnvio` (`docs/tests-backend.md`) | `<#N>` |
+| API (Newman) | 4 casos fallidos: TC-API-03, TC-API-07, TC-PA-16 y TC-SR-07 (`tests/postman/POSIBLES-BUGS.md`) | `<#N>` |
+| UI (Playwright) | E2E-01, E2E-02 y E2E-03 (`tests/e2e/BUGS-E2E.md`, con trace, video y screenshot en `tests/e2e/evidencia-bugs/`) | `<#N>` |
+| Accesibilidad | H-01 a H-12 (`docs/informe-accesibilidad.md`) | Ver [Accesibilidad](#accesibilidad) |
+
+[Reporte de bugs en GitHub](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=state%3Aopen%20label%3Abug)
+
+---
+
+## Accesibilidad
+
+- 📄 **Informe completo:** [informe-accesibilidad.md](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/informe-accesibilidad.md): resultados de axe y Lighthouse por pantalla, hallazgos y checklist manual WCAG 2.2 AA.
+- 🐞 **Issues con la etiqueta `accesibilidad`:** [ver en GitHub](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=label%3Aaccesibilidad). Al 29/10/2026 todavía no se crearon: los 12 hallazgos (H-01 a H-12) del informe están redactados para convertirse en Issues con esa etiqueta.
+
+Resumen de la medición del 29/10/2026 (axe-core 4.14 con `wcag2a`, `wcag2aa` y `wcag22aa`; Lighthouse 13.6):
+- **axe:** 18 violaciones en 16 estados de 8 pantallas, de solo dos reglas: `color-contrast` (serious, en todas las pantallas) y `button-name` (critical, en el botón cerrar de los dos modales).
+- **Lighthouse (puntaje de accesibilidad):** entre 93 y 96 en las 7 pantallas públicas, en escritorio y móvil. `/admin` no se midió con Lighthouse porque exige sesión.
+- **Hallazgos que axe no detecta:** `<html lang="en">` con contenido en español, toggle «Deporte Inclusivo» inoperable con teclado, `/login` sin etiquetas ni foco visible, y mensajes de error que no se anuncian.
+- **Checklist manual WCAG 2.2 AA:** está en el informe, **sin marcar**; lo debe completar una persona (teclado, foco, contraste, `alt`, labels, encabezados, zoom al 200 %, mensajes de error).
+
+Cómo repetir las mediciones: `npm run test:a11y` (axe), `npm run a11y:lighthouse` y `npm run a11y:diagnostico`; ver [Cómo ejecutar las pruebas](#cómo-ejecutar-las-pruebas).
+
+---
+
+
 ## Plan de Pruebas de Software
 
 ***Locos del Deporte (CrazySports)***
