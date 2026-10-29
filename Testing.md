@@ -197,27 +197,42 @@ Backend y frontend reales, BD aislada con DS-01. Los esperados no se modificaron
 
 Los fallos son defectos del sistema (no del test); el detalle está en la [matriz de trazabilidad](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/matriz-trazabilidad.csv).
 
+### Última ejecución en el pipeline (PR #65, 29/10/2026)
+
+Primera ejecución del workflow *Tests* en GitHub Actions: [ejecución 40971064533](https://github.com/joaquinBrassinne/locos-del-deporte/actions/runs/40971064533). Compiló el backend, lo levantó, cargó DS-01 y corrió Newman y JUnit; el job terminó en rojo, como se esperaba por los tests que detectan bugs reales, y subió los reportes igual.
+
+| Capa | Tests | PASS | FAIL |
+| :--- | :-: | :-: | :-: |
+| JUnit (unitarias + integración) | 161 | 137 | 24 (14 failures + 10 errors) |
+| Newman (casos) | 27 | 18 | 9 |
+| Playwright y axe | no corren en el pipeline todavía (AUT-E2E-07, #35) | | |
+
+**Diferencia con la ejecución local en Newman:** en el pipeline fallan 9 casos y no 4. Los 4 de siempre (TC-API-03, TC-API-07, TC-SR-07 y TC-PA-16) más 5 donde el test pide que el error 400 mencione el campo inválido: TC-API-04, TC-API-11, TC-PA-10, TC-PA-11 y TC-PA-13. En el pipeline el backend corre empaquetado (`java -jar`) y la respuesta de error es `{"timestamp": ..., ...}` sin indicar el campo. En local (`spring-boot:run`) esos tests pasaban; la hipótesis, sin verificar, es que `spring-boot-devtools` agrega el detalle del error en desarrollo. Si se confirma, es un defecto real: el criterio CA-5.2 pide un error que indique el campo. Todavía no tiene Issue.
+
 ### Reportes
 
-Completar con los links reales cuando estén disponibles (artifacts del pipeline: pestaña **Actions** → ejecución del workflow *Tests* → sección **Artifacts**; o una carpeta de Drive).
+Artifacts de la ejecución del pipeline del PR #65 ([ejecución 40971064533](https://github.com/joaquinBrassinne/locos-del-deporte/actions/runs/40971064533)). **Los artifacts piden iniciar sesión en GitHub y se conservan 14 días (vencen el 12/11/2026)**; para la entrega conviene guardarlos también en Drive.
 
 | Reporte | Link |
 | :--- | :--- |
-| Reporte HTML de Newman (artifact `newman-report`) | `<PEGAR LINK>` |
-| Reporte de cobertura JaCoCo (artifact `jacoco-report`) | `<PEGAR LINK>` |
-| Reportes de Surefire y log del backend (artifact `junit-surefire-y-backend-log`) | `<PEGAR LINK>` |
-| Reporte de Playwright: HTML, trace y video (artifact `playwright-report`) | `<PEGAR LINK>` |
-| Reportes de Lighthouse (HTML, escritorio y móvil) | `<PEGAR LINK>` |
-| Planilla de casos de prueba actualizada con los resultados | `<PEGAR LINK>` |
+| Reporte HTML de Newman (artifact `newman-report`) | [Descargar](https://github.com/joaquinBrassinne/locos-del-deporte/actions/runs/40971064533/artifacts/12940845676) |
+| Reporte de cobertura JaCoCo (artifact `jacoco-report`) | [Descargar](https://github.com/joaquinBrassinne/locos-del-deporte/actions/runs/40971064533/artifacts/12941030097) |
+| Reportes de Surefire y log del backend (artifact `junit-surefire-y-backend-log`) | [Descargar](https://github.com/joaquinBrassinne/locos-del-deporte/actions/runs/40971064533/artifacts/12940855822) |
+| Reporte de Playwright: HTML, trace y video | No se genera en el pipeline todavía (AUT-E2E-07, #35). Evidencia de los fallos (screenshot, video y trace): [tests/e2e/evidencia-bugs](https://github.com/joaquinBrassinne/locos-del-deporte/tree/main/tests/e2e/evidencia-bugs) y [BUGS-E2E.md](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/tests/e2e/BUGS-E2E.md). El reporte HTML se genera en local con `npm run test:e2e` y `npm run test:e2e:report` |
+| Reportes de Lighthouse (HTML, escritorio y móvil) | [tests/a11y/reports](https://github.com/joaquinBrassinne/locos-del-deporte/tree/main/tests/a11y/reports) (archivos `lighthouse-*.report.html`: descargarlos y abrirlos en el navegador, GitHub los muestra como código) |
+| Resultado por caso y por test | [Matriz de trazabilidad](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/matriz-trazabilidad.csv) y [planilla de automatización](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/planilla-automatizacion.csv) (CSV para pegar en la planilla de Google Sheets) |
 
 ### Defectos encontrados
 
 | Origen | Detalle | Issue |
 | :--- | :--- | :--- |
-| Backend (JUnit) | BUG-01 a BUG-04: ids inexistentes devuelven 400/500 en vez de 404, validaciones faltantes de DTO, `perfilCreadoId` sin completar, `rechazar` pisa `fechaEnvio` (`docs/tests-backend.md`) | `<#N>` |
-| API (Newman) | 4 casos fallidos: TC-API-03, TC-API-07, TC-PA-16 y TC-SR-07 (`tests/postman/POSIBLES-BUGS.md`) | `<#N>` |
-| UI (Playwright) | E2E-01, E2E-02 y E2E-03 (`tests/e2e/BUGS-E2E.md`, con trace, video y screenshot en `tests/e2e/evidencia-bugs/`) | `<#N>` |
-| Accesibilidad | H-01 a H-12 (`docs/informe-accesibilidad.md`) | Ver [Accesibilidad](#accesibilidad) |
+| Backend (JUnit) | BUG-01 a BUG-04: ids inexistentes devuelven 400/500 en vez de 404, validaciones faltantes de DTO, `perfilCreadoId` sin completar, `rechazar` pisa `fechaEnvio` (`docs/tests-backend.md`, rama `develop`) | [#41](https://github.com/joaquinBrassinne/locos-del-deporte/issues/41), [#42](https://github.com/joaquinBrassinne/locos-del-deporte/issues/42), [#43](https://github.com/joaquinBrassinne/locos-del-deporte/issues/43), [#44](https://github.com/joaquinBrassinne/locos-del-deporte/issues/44), [#45](https://github.com/joaquinBrassinne/locos-del-deporte/issues/45), [#46](https://github.com/joaquinBrassinne/locos-del-deporte/issues/46), [#47](https://github.com/joaquinBrassinne/locos-del-deporte/issues/47), [#48](https://github.com/joaquinBrassinne/locos-del-deporte/issues/48) |
+| API (Newman) | 4 casos fallidos: TC-API-03, TC-API-07, TC-PA-16 y TC-SR-07 (`tests/postman/POSIBLES-BUGS.md`) | [#41](https://github.com/joaquinBrassinne/locos-del-deporte/issues/41), [#44](https://github.com/joaquinBrassinne/locos-del-deporte/issues/44), [#49](https://github.com/joaquinBrassinne/locos-del-deporte/issues/49) |
+| API (Newman, en el pipeline) | 5 casos donde el 400 no indica el campo inválido (TC-API-04, TC-API-11, TC-PA-10, TC-PA-11 y TC-PA-13; ver «Última ejecución en el pipeline») | Sin Issue todavía |
+| UI (Playwright) | E2E-01, E2E-02 y E2E-03 (`tests/e2e/BUGS-E2E.md`, con trace, video y screenshot en `tests/e2e/evidencia-bugs/`) | [#50](https://github.com/joaquinBrassinne/locos-del-deporte/issues/50), [#51](https://github.com/joaquinBrassinne/locos-del-deporte/issues/51) |
+| Accesibilidad | H-01 a H-12 (`docs/informe-accesibilidad.md`) | [#52](https://github.com/joaquinBrassinne/locos-del-deporte/issues/52) a [#63](https://github.com/joaquinBrassinne/locos-del-deporte/issues/63) (ver [Accesibilidad](#accesibilidad)) |
+
+Issues del Sprint 4 (milestone «Sprint 4»): requisitos de automatización y accesibilidad [#18](https://github.com/joaquinBrassinne/locos-del-deporte/issues/18) a [#40](https://github.com/joaquinBrassinne/locos-del-deporte/issues/40) y bugs [#41](https://github.com/joaquinBrassinne/locos-del-deporte/issues/41) a [#63](https://github.com/joaquinBrassinne/locos-del-deporte/issues/63). Pull requests: [#64](https://github.com/joaquinBrassinne/locos-del-deporte/pull/64) (a `main`) y [#65](https://github.com/joaquinBrassinne/locos-del-deporte/pull/65) (a `develop`).
 
 [Reporte de bugs en GitHub](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=state%3Aopen%20label%3Abug)
 
@@ -226,7 +241,7 @@ Completar con los links reales cuando estén disponibles (artifacts del pipeline
 ## Accesibilidad
 
 - 📄 **Informe completo:** [informe-accesibilidad.md](https://github.com/joaquinBrassinne/locos-del-deporte/blob/main/docs/informe-accesibilidad.md): resultados de axe y Lighthouse por pantalla, hallazgos y checklist manual WCAG 2.2 AA.
-- 🐞 **Issues con la etiqueta `accesibilidad`:** [ver en GitHub](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=label%3Aaccesibilidad). Al 29/10/2026 todavía no se crearon: los 12 hallazgos (H-01 a H-12) del informe están redactados para convertirse en Issues con esa etiqueta.
+- 🐞 **Issues con la etiqueta `accesibilidad`:** [ver en GitHub](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=label%3Aaccesibilidad). Hallazgos H-01 a H-12 en los Issues [#52](https://github.com/joaquinBrassinne/locos-del-deporte/issues/52) a [#63](https://github.com/joaquinBrassinne/locos-del-deporte/issues/63) (etiquetas `bug` y `accesibilidad`) y requisitos ACC-01 a ACC-05 en los Issues [#36](https://github.com/joaquinBrassinne/locos-del-deporte/issues/36) a [#40](https://github.com/joaquinBrassinne/locos-del-deporte/issues/40).
 
 Resumen de la medición del 29/10/2026 (axe-core 4.14 con `wcag2a`, `wcag2aa` y `wcag22aa`; Lighthouse 13.6):
 - **axe:** 18 violaciones en 16 estados de 8 pantallas, de solo dos reglas: `color-contrast` (serious, en todas las pantallas) y `button-name` (critical, en el botón cerrar de los dos modales).
