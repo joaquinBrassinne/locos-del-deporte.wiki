@@ -6,6 +6,10 @@
 
 ---
 
+[📽 VIDEO PRUEBAS ACÁ](https://drive.google.com/file/d/1jw4Iz-wBkGNokZ8yDdw_hKhi16ZvZYYc/view?usp=sharing)
+
+---
+
 **En esta página:** [Estrategia de automatización](#estrategia-de-automatización) · [Cómo ejecutar las pruebas](#cómo-ejecutar-las-pruebas) · [Resultados](#resultados) · [Accesibilidad](#accesibilidad) · [Plan de Pruebas de Software](#plan-de-pruebas-de-software)
 
 Documentos que viven en el repositorio (rama `main`):
