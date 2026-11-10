@@ -2,7 +2,7 @@
 
 ---
 
-[Planilla de casos de prueba](https://docs.google.com/spreadsheets/d/13kRBgJ4rnIRNNh9Ary3VhXZKVy62w8dW/edit?gid=1724177014#gid=1724177014)
+[Planilla de casos de prueba](https://docs.google.com/spreadsheets/d/18Wal8GpVVG0R99LeQCuGnpQyRGI-VhCn/edit?usp=drive_link&ouid=110217362471578344565&rtpof=true&sd=true)
 
 ---
 
