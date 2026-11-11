@@ -10,7 +10,7 @@
 ## 📃 Documentos solicitados
 
 * 📊 **[Planilla de Casos de Prueba y Trazabilidad (Google Sheets)](https://docs.google.com/spreadsheets/d/18Wal8GpVVG0R99LeQCuGnpQyRGI-VhCn/edit?usp=drive_link&ouid=110217362471578344565&rtpof=true&sd=true)**: Matriz maestra de 78 casos con trazabilidad RF ↔ HU ↔ CA, autor individual (RACI), datos de prueba unívocos y enlaces a issues.
-* 📄 **[Documento Plan de Pruebas IEEE 829 v2.0 (Google Docs)](https://docs.google.com/document/d/1-GOzNCwVdu3UJq2F4V9hHS2SmFn0ChS3LVW2_Mbb2es/edit?usp=sharing)**: Documento formal en modo editor con historial de cambios y control de versiones. **.
+* 📄 **[Documento Plan de Pruebas IEEE 829 v2.0 (Google Docs)](https://docs.google.com/document/d/1-GOzNCwVdu3UJq2F4V9hHS2SmFn0ChS3LVW2_Mbb2es/edit?usp=sharing)**: Documento formal en modo editor con historial de cambios y control de versiones.
 * 📽 **[Video de Pruebas E2E y Funcionales (Drive)](https://drive.google.com/file/d/1jw4Iz-wBkGNokZ8yDdw_hKhi16ZvZYYc/view?usp=sharing)**
 * 📽 **[Video de Pruebas de Persistencia y Solicitudes - Damián Buscemi (Drive)](https://drive.google.com/file/d/1V9lXIYzKlwbFH5NfvTv_jr1k9jMXclMj/view?usp=drive_link)**
 
