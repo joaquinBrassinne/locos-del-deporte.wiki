@@ -478,15 +478,15 @@ Todos los casos de prueba toman como base este conjunto de datos consistente, se
 
 | ID | Actividad | Responsable | Inicio | Fin | Horas | Predecesoras |
 |---|---|---|---|---|---:|---|
-| ACT-01 | Ajuste integral del Plan de Pruebas IEEE 829 (v2.0) | Joaquín Brassinne | 05/11/2026 | 06/11/2026 | 6 hs | — |
+| ACT-01 | Ajuste integral del Plan de Pruebas IEEE 829 (v2.0) | Joaquín Brassinne | 06/11/2026 | 07/11/2026 | 6 hs | — |
 | ACT-02 | Creación y ejecución de script determinístico `seed-ds01.js` | Joaquín Brassinne | 06/11/2026 | 07/11/2026 | 4 hs | ACT-01 |
 | ACT-03 | Re-ejecución de casos de Vista Pública en Playwright y evidencias | Leonel López | 07/11/2026 | 08/11/2026 | 8 hs | ACT-02 |
 | ACT-04 | Verificación técnica de TC-API-12 y suites de JUnit/Postman | Leonel López | 08/11/2026 | 08/11/2026 | 4 hs | ACT-02 |
 | ACT-05 | Redacción y prueba de casos UI de formulario `/solicitud` y `/admin` | Damián Buscemi | 08/11/2026 | 09/11/2026 | 6 hs | ACT-02 |
-| ACT-06 | Saneamiento de Issues #5, #69 y cierre de bugs resueltos | Damián / Leonel | 09/11/2026 | 09/11/2026 | 4 hs | ACT-04, ACT-05 |
-| ACT-07 | Evaluación de accesibilidad web (WCAG 2.1) | Joaquín / Leonel | 09/11/2026 | 10/11/2026 | 4 hs | ACT-03 |
+| ACT-06 | Saneamiento de Issues #5, #69 y cierre de bugs resueltos | Damián / Leonel | 09/11/2026 | 10/11/2026 | 4 hs | ACT-04, ACT-05 |
+| ACT-07 | Evaluación de accesibilidad web (WCAG 2.1) | Joaquín / Leonel | 10/11/2026 | 10/11/2026 | 4 hs | ACT-03 |
 | ACT-08 | Apertura y revisión cruzada de Pull Requests colaborativos | Todo el equipo | 10/11/2026 | 10/11/2026 | 4 hs | ACT-06, ACT-07 |
-| ACT-09 | Publicación en GitHub Wiki y entrega de Google Docs/Sheets | Todo el equipo | 10/11/2026 | 11/11/2026 | 3 hs | ACT-08 |
+| ACT-09 | Publicación en GitHub Wiki y entrega de Google Docs/Sheets | Todo el equipo | 11/11/2026 | 11/11/2026 | 3 hs | ACT-08 |
 
 # 14. Análisis de Riesgos
 
