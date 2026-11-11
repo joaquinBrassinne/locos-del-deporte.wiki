@@ -204,7 +204,7 @@ Todos los casos en estado FAIL cuentan con su ticket de GitHub enlazado, commit 
 | [#48](https://github.com/joaquinBrassinne/locos-del-deporte/issues/48) | TC-PA-03 / TC-DB-03 | Rechazar pisaba `fechaEnvio` y dejaba `fechaRevision` null. | Mayor | `AdminService` preserva timestamp original | Verificación SQL en PostgreSQL | CERRADO |
 | [#49](https://github.com/joaquinBrassinne/locos-del-deporte/issues/49) | TC-SR-04 / TC-UI-01 | Errores 400 de solicitudes llegaban como 401 por `/error`. | Mayor | `SecurityConfig` (`/error permitAll`) | Petición anónima (recibe 400 limpio) | CERRADO |
 | [#50](https://github.com/joaquinBrassinne/locos-del-deporte/issues/50) | TC-IT-01 | Perfiles aprobados requerían F5 manual para verse en catálogo. | Mayor | Polling reactivo y focus revalidation | Playwright (`catalogo-sync.spec.ts`) | CERRADO |
-| [#16](https://github.com/joaquinBrassinne/locos-del-deporte/issues/16) | TC-API-12 | `DELETE /api/deportistas/{id}` sin credenciales respondía 204. | Crítica | Commit `fb3a025` (`SecurityConfig.java`) | JUnit `SecurityConfigTest::TC-SEC-12` (401) | CERRADO |
+| [#69](https://github.com/joaquinBrassinne/locos-del-deporte/issues/69) | TC-API-12 | `DELETE /api/deportistas/{id}` sin credenciales respondía 204. | Crítica | Commit `fb3a025` (`SecurityConfig.java`) | JUnit `SecurityConfigTest::TC-SEC-12` (401) | CERRADO |
 
 # Accesibilidad Web
 
