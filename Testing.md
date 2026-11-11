@@ -514,3 +514,5 @@ Todos los casos de prueba toman como base este conjunto de datos consistente, se
 - **Playwright:** Framework de pruebas automatizadas E2E sobre navegadores Chromium, Firefox y WebKit.
 - **MockMvc:** Framework de Spring para pruebas de controladores REST simulando peticiones HTTP.
 - **datosAdjuntos:** Estructura JSON serializada que preserva los datos de inscripción en `solicitud_registro`.
+
+[Ver reportes de bugs](https://github.com/joaquinBrassinne/locos-del-deporte/issues?q=state%3Aopen%20label%3Abug)
